@@ -1,0 +1,104 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NBA Analytics – Gewinnen Dreier Spiele?</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🏀 NBA Analytics: Gewinnen Dreier Spiele?</h1>
+      <p class="muted">Portfolio-Projekt • NBA Stats API (nba_api) • PostgreSQL (Supabase) • Power BI Desktop</p>
+    </header>
+
+    <div class="btn-group">
+      <a href="../pdf_datei/nba-analytics.pdf" class="btn btn-red" target="_blank">📊 PDF-Bericht öffnen</a>
+      <a href="../powerbi/nba-analytics.pbix" class="btn btn-primary" target="_blank">💾 Power BI .pbix herunterladen</a>
+    </div>
+
+    <div class="card">
+      <h2>Fragestellung</h2>
+      <p>Welche Teamstatistiken (Dreierquote, Turnovers, Rebounds, Tempo, Offensive/Defensive Rating) hängen am stärksten mit Siegen zusammen? Deskriptive Analyse, keine ML.</p>
+    </div>
+
+    <div class="card">
+      <h2>Die 3 Kernerkenntnisse</h2>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="value">1</span>
+          <span class="label">Dreierquote & Dreier-Anteil</span>
+        </div>
+        <div class="kpi-card">
+          <span class="value">2</span>
+          <span class="label">Wenige Turnovers = mehr Siege</span>
+        </div>
+        <div class="kpi-card">
+          <span class="value">3</span>
+          <span class="label">Off Rating &gt; rohe Punkte</span>
+        </div>
+      </div>
+      <p class="muted">Teams mit hoher 3P % und hohem Dreier-Anteil gewinnen häufiger. Wenige Turnovers korrelieren positiv mit der Siegquote. Offensive Rating ist ein besserer Siegesprädiktor als rohe Punkte pro Spiel.</p>
+    </div>
+
+    <div class="card">
+      <h2>Dashboard-Seiten (Power BI)</h2>
+      <div class="screenshot-grid">
+        <div class="screenshot">
+          <h3>Seite 1: Team-Ranking</h3>
+          <p>Teams pro Saison nach Siegquote sortiert</p>
+          <img src="../powerbi/docs/screenshot1-ranking.png" alt="Team-Ranking" onerror="this.style.display='none'">
+        </div>
+        <div class="screenshot">
+          <h3>Seite 2: 3P-Quote vs. Siege</h3>
+          <p>Streudiagramm: Dreierquote vs. Siegquote</p>
+          <img src="../powerbi/docs/screenshot2-scatter.png" alt="Scatter" onerror="this.style.display='none'">
+        </div>
+        <div class="screenshot">
+          <h3>Seite 3: Heim vs. Auswärts</h3>
+          <p>Vergleich Heimbilanz vs. Auswärtsbilanz</p>
+          <img src="../powerbi/docs/screenshot3-homeaway.png" alt="Home/Away" onerror="this.style.display='none'">
+        </div>
+        <div class="screenshot">
+          <h3>Seite 4: Dreier-Entwicklung</h3>
+          <p>3-Punkte-Entwicklung über die Jahre</p>
+          <img src="../powerbi/docs/screenshot4-trend.png" alt="Trend" onerror="this.style.display='none'">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Datenmodell (PostgreSQL)</h2>
+      <table>
+        <thead>
+          <tr><th>Tabelle</th><th>Wichtige Spalten</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>teams</strong></td><td>team_id, abbreviation, team_name</td></tr>
+          <tr><td><strong>games</strong></td><td>game_id, game_date, season, home/away team, home/away pts</td></tr>
+          <tr><td><strong>team_game_stats</strong></td><td>pts, fg3m, fg3a, tov, reb, possessions, win, …</td></tr>
+          <tr><td><strong>v_team_season</strong> (View)</td><td>Siegquote, 3P %, Dreier-Anteil, TOV, REB, Off/Def Rating</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Architektur</h2>
+      <div class="arch">
+nba_api → Python (extract/transform/validate) → PostgreSQL (Supabase)<br>
+                                                         ↓<br>
+                                                  Power BI (Power Query + DAX)<br>
+                                                         ↓<br>
+                                    GitHub Actions: Daten laden, testen, deployen<br>
+                                                         ↓<br>
+                                           GitHub Pages (statische Seite)
+      </div>
+    </div>
+
+    <footer>
+      <p>Erstellt als Portfolio-Projekt für Data/BI-Rollen. Power BI .pbix-Datei liegt im Ordner <code>powerbi/</code>.</p>
+    </footer>
+  </div>
+</body>
+</html>
