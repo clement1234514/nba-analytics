@@ -5,6 +5,14 @@ Datenprojekt von der Datenquelle über Power BI bis zur automatisierten Veröffe
 **Fragestellung:** Welche Teamstatistiken (Dreierquote, Turnovers, Rebounds, Tempo, Offensive/Defensive Rating) hängen am stärksten mit Siegen zusammen?  
 Deskriptive Analyse und KPIs – keine ML erforderlich.
 
+## 🌐 Live-Demo
+
+Die statische Webseite ist deployed auf **Vercel**:
+
+👉 **https://nba-analytics-site.vercel.app/**
+
+---
+
 ## Architektur
 
 \\\	ext
@@ -12,7 +20,7 @@ NBA Stats API (nba_api) → Python (extract, transform, validate) → CSV-Dateie
                                                                    ↓
                                                             Power BI Desktop (CSV-Import)
                                                                    ↓
-                                      GitHub Actions: Tests + site/ bauen
+                                      GitHub Actions: Tests ausführen, site/ bauen
                                                                    ↓
                                            Vercel (statische Webseite deployen)
 \\\
@@ -98,9 +106,9 @@ Power BI liest direkt aus den CSV-Dateien in \data/processed/\:
 ### 5. PDF-Export & Webseite
 
 - Die 4 Power BI-Seiten wurden als PDF exportiert: \pdf_datei/nba-analytics.pdf\
-- Die statische Webseite liegt in \site/\ und wird über Vercel deployed
+- Die statische Webseite liegt in \site/\ und ist auf Vercel deployed
 
-### 6. Deployment auf Vercel
+### 6. Deployment auf Vercel (eigenes Projekt)
 
 1. Code auf GitHub pushen
 2. Bei [vercel.com](https://vercel.com) anmelden und das GitHub-Repository verbinden
