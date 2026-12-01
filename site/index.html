@@ -1,104 +1,481 @@
-﻿<!DOCTYPE html>
-<html lang="de">
+<!DOCTYPE html>
+<html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NBA Analytics – Gewinnen Dreier Spiele?</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <meta name="description" content="Enquête data : les tirs à 3 points, les pertes de balle et l'Offensive Rating décident-ils des matchs NBA ?">
+    <title>NBA Analytics : les tirs à 3 points font-ils gagner des matchs ?</title>
+    <link rel="stylesheet" href="style.css">
+    <noscript><style>[data-reveal]{opacity:1;transform:none}.intro{display:none}body.is-intro{overflow:auto}.step{opacity:1}</style></noscript>
 </head>
-<body>
-  <div class="container">
-    <header>
-      <h1>🏀 NBA Analytics: Gewinnen Dreier Spiele?</h1>
-      <p class="muted">Portfolio-Projekt • NBA Stats API (nba_api) • PostgreSQL (Supabase) • Power BI Desktop</p>
+<body class="is-intro">
+
+    <!-- Dégradé partagé par toutes les instances du logo -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <defs>
+            <linearGradient id="g-logo" gradientUnits="userSpaceOnUse" x1="4" y1="60" x2="60" y2="4">
+                <stop offset="0" stop-color="#38bdf8"/>
+                <stop offset="1" stop-color="#f97316"/>
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <!-- Écran d'introduction -->
+    <div class="intro" id="intro" role="presentation">
+        <div class="intro-inner">
+            <svg class="logo logo-xl" viewBox="0 0 64 64" fill="none" stroke="url(#g-logo)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path class="lg lg-arc" pathLength="1" d="M7 58V40A25 25 0 0 1 57 40V58"/>
+                <path class="lg lg-trend" pathLength="1" d="M10 48L21 42L29 45L41 31L50 23L57 12"/>
+                <circle class="lg lg-dot" cx="57" cy="12" r="2.6" fill="#f97316" stroke="none"/>
+                <circle class="lg lg-ball" pathLength="1" cx="32" cy="40" r="9.5" fill="#0a0a0c"/>
+                <path class="lg lg-seam" pathLength="1" d="M32 30.5v19M22.5 40h19M25.2 33.2Q29 40 25.2 46.8M38.8 33.2Q35 40 38.8 46.8"/>
+            </svg>
+            <div class="intro-word">NBA<span>Analytics</span></div>
+            <p class="intro-tag" data-i18n="intro.tag"></p>
+            <div class="intro-bar"><i></i></div>
+        </div>
+        <button type="button" class="intro-skip" id="intro-skip" data-i18n="intro.skip"></button>
+    </div>
+
+    <!-- Navigation -->
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a href="#hero" class="brand" aria-label="NBA Analytics">
+                <svg class="logo logo-sm logo-static" viewBox="0 0 64 64" fill="none" stroke="url(#g-logo)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path class="lg lg-arc" pathLength="1" d="M7 58V40A25 25 0 0 1 57 40V58"/>
+                    <path class="lg lg-trend" pathLength="1" d="M10 48L21 42L29 45L41 31L50 23L57 12"/>
+                    <circle class="lg lg-dot" cx="57" cy="12" r="3" fill="#f97316" stroke="none"/>
+                    <circle class="lg lg-ball" pathLength="1" cx="32" cy="40" r="9.5" fill="#0a0a0c"/>
+                    <path class="lg lg-seam" pathLength="1" d="M32 30.5v19M22.5 40h19M25.2 33.2Q29 40 25.2 46.8M38.8 33.2Q35 40 38.8 46.8"/>
+                </svg>
+                <span class="brand-text">NBA<span class="accent">Analytics</span></span>
+            </a>
+            <nav class="nav-links" id="nav-links" data-i18n-attr="aria-label:nav.menu">
+                <a href="#story" data-i18n="nav.story"></a>
+                <a href="#simulator" data-i18n="nav.sim"></a>
+                <a href="#report" data-i18n="nav.report"></a>
+                <a href="#architecture" data-i18n="nav.arch"></a>
+            </nav>
+            <div class="nav-actions">
+                <div class="lang" id="lang" role="group" data-i18n-attr="aria-label:nav.lang" style="--i:0">
+                    <span class="lang-pill" aria-hidden="true"></span>
+                    <button type="button" data-lang="fr" aria-pressed="true">FR</button>
+                    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+                    <button type="button" data-lang="de" aria-pressed="false">DE</button>
+                </div>
+                <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links" data-i18n-attr="aria-label:nav.menu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+        <div class="scroll-progress" aria-hidden="true"><i id="progress-bar"></i></div>
     </header>
 
-    <div class="btn-group">
-      <a href="pdf_datei/nba-analytics.pdf" class="btn btn-red" target="_blank">📊 PDF-Bericht öffnen</a>
-      <a href="powerbi/nba-analytics.pbix" class="btn btn-primary" download>💾 Power BI .pbix herunterladen</a>
-    </div>
+    <!-- Hero -->
+    <section class="hero" id="hero">
+        <div class="hero-bg" aria-hidden="true">
+            <i class="glow glow-a"></i><i class="glow glow-b"></i><i class="grid-fade"></i>
+        </div>
+        <div class="container hero-inner">
+            <div class="pill-row" data-reveal>
+                <span class="pill" data-i18n="hero.pill"></span>
+                <span class="pill">nba_api</span>
+                <span class="pill">Power BI &amp; DAX</span>
+                <span class="pill">Vercel(CI/CD)</span>
+            </div>
+            <h1 data-reveal style="--d:80" data-i18n-html="hero.title"></h1>
+            <p class="hero-lead" data-reveal style="--d:160" data-i18n="hero.lead"></p>
+            <div class="hero-actions" data-reveal style="--d:240">
+                <a href="pdf_datei/nba-analytics.pdf" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="hero.cta.pdf"></a>
+                <a href="powerbi/nba-analytics.pbix" download class="btn btn-ghost" data-i18n="hero.cta.pbix"></a>
+            </div>
+            <div class="hero-metrics" data-reveal style="--d:320">
+                <div class="metric-box">
+                    <span class="metric-num"><span class="count" data-target="4" data-decimals="0">0</span></span>
+                    <span class="metric-label" data-i18n="m.pages"></span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-num"><span class="count" data-target="30" data-decimals="0">0</span></span>
+                    <span class="metric-label" data-i18n="m.teams"></span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-num"><span class="count" data-target="100" data-decimals="0">0</span></span>
+                    <span class="metric-label" data-i18n="m.logic"></span>
+                </div>
+            </div>
+        </div>
+        <a class="scroll-cue" href="#story"><span data-i18n="hero.scroll"></span><i></i></a>
+    </section>
 
-    <div class="card">
-      <h2>Fragestellung</h2>
-      <p>Welche Teamstatistiken (Dreierquote, Turnovers, Rebounds, Tempo, Offensive/Defensive Rating) hängen am stärksten mit Siegen zusammen? Deskriptive Analyse, keine ML.</p>
-    </div>
+    <main>
+        <!-- Scrollytelling -->
+        <section class="section story" id="story">
+            <div class="container">
+                <div class="section-head" data-reveal>
+                    <span class="eyebrow" data-i18n="story.eyebrow"></span>
+                    <h2 data-i18n="story.title"></h2>
+                    <p data-i18n="story.p"></p>
+                </div>
 
-    <div class="card">
-      <h2>Die 3 Kernerkenntnisse</h2>
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <span class="value">1</span>
-          <span class="label">Dreierquote & Dreier-Anteil</span>
-        </div>
-        <div class="kpi-card">
-          <span class="value">2</span>
-          <span class="label">Wenige Turnovers = mehr Siege</span>
-        </div>
-        <div class="kpi-card">
-          <span class="value">3</span>
-          <span class="label">Off Rating &gt; rohe Punkte</span>
-        </div>
-      </div>
-      <p class="muted">Teams mit hoher 3P % und hohem Dreier-Anteil gewinnen häufiger. Wenige Turnovers korrelieren positiv mit der Siegquote. Offensive Rating ist ein besserer Siegesprädiktor als rohe Punkte pro Spiel.</p>
-    </div>
+                <div class="story-grid" id="story-grid">
+                    <div class="stage-col">
+                        <div class="stage" id="stage">
+                            <div class="stage-hud">
+                                <span class="hud-chap"><span data-i18n="ch.k"></span> <b id="hud-n">01</b>/04</span>
+                                <span class="hud-dots" id="hud-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                            </div>
 
-    <div class="card">
-      <h2>Dashboard-Seiten (Power BI)</h2>
-      <div class="screenshot-grid">
-        <div class="screenshot">
-          <h3>Seite 1: Team-Ranking</h3>
-          <p>Teams pro Saison nach Siegquote sortiert</p>
-          <img src="powerbi/docs/screenshot1-ranking.png" alt="Team-Ranking" onerror="this.style.display='none'">
-        </div>
-        <div class="screenshot">
-          <h3>Seite 2: 3P-Quote vs. Siege</h3>
-          <p>Streudiagramm: Dreierquote vs. Siegquote</p>
-          <img src="powerbi/docs/screenshot2-scatter.png" alt="Scatter" onerror="this.style.display='none'">
-        </div>
-        <div class="screenshot">
-          <h3>Seite 3: Heim vs. Auswärts</h3>
-          <p>Vergleich Heimbilanz vs. Auswärtsbilanz</p>
-          <img src="powerbi/docs/screenshot3-homeaway.png" alt="Home/Away" onerror="this.style.display='none'">
-        </div>
-        <div class="screenshot">
-          <h3>Seite 4: Dreier-Entwicklung</h3>
-          <p>3-Punkte-Entwicklung über die Jahre</p>
-          <img src="powerbi/docs/screenshot4-trend.png" alt="Trend" onerror="this.style.display='none'">
-        </div>
-      </div>
-    </div>
+                            <div class="stage-main">
+                                <!-- Scène 1 : Pace vs Win % -->
+                                <div class="scene" data-scene="0">
+                                    <div class="scene-head"><span class="scene-title" data-i18n="sc1.title"></span></div>
+                                    <svg class="chart" id="svg-scatter" viewBox="0 0 560 350" preserveAspectRatio="xMidYMid meet" role="img" data-i18n-attr="aria-label:sc1.title">
+                                        <g class="ax">
+                                            <line class="grid" x1="56" y1="70" x2="540" y2="70"/>
+                                            <line class="grid" x1="56" y1="140" x2="540" y2="140"/>
+                                            <line class="grid" x1="56" y1="210" x2="540" y2="210"/>
+                                            <line class="grid" x1="56" y1="280" x2="540" y2="280"/>
+                                            <line x1="56" y1="20" x2="56" y2="316"/>
+                                            <line x1="56" y1="316" x2="540" y2="316"/>
+                                        </g>
+                                        <line class="myth-line" x1="76" y1="285" x2="520" y2="55"/>
+                                        <g id="scatter-pts"></g>
+                                        <line class="data-line" pathLength="1" x1="76" y1="168" x2="520" y2="158"/>
+                                        <text class="ax-label" x="298" y="342" text-anchor="middle" data-i18n="sc1.x"></text>
+                                        <text class="ax-label" transform="translate(18 168) rotate(-90)" text-anchor="middle" data-i18n="sc1.y"></text>
+                                    </svg>
+                                    <ul class="legend">
+                                        <li><span class="ln ln-myth"></span><span data-i18n="sc1.myth"></span></li>
+                                        <li><span class="ln ln-data"></span><span data-i18n="sc1.data"></span></li>
+                                    </ul>
+                                </div>
 
-    <div class="card">
-      <h2>Datenmodell (PostgreSQL)</h2>
-      <table>
-        <thead>
-          <tr><th>Tabelle</th><th>Wichtige Spalten</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>teams</strong></td><td>team_id, abbreviation, team_name</td></tr>
-          <tr><td><strong>games</strong></td><td>game_id, game_date, season, home/away team, home/away pts</td></tr>
-          <tr><td><strong>team_game_stats</strong></td><td>pts, fg3m, fg3a, tov, reb, possessions, win, …</td></tr>
-          <tr><td><strong>v_team_season</strong> (View)</td><td>Siegquote, 3P %, Dreier-Anteil, TOV, REB, Off/Def Rating</td></tr>
-        </tbody>
-      </table>
-    </div>
+                                <!-- Scène 2 : terrain et zones de tir -->
+                                <div class="scene" data-scene="1">
+                                    <div class="scene-head">
+                                        <span class="scene-title" data-i18n="sc2.title"></span>
+                                        <span class="court-readout" id="court-readout" aria-live="polite"></span>
+                                    </div>
+                                    <svg class="chart" id="svg-court" viewBox="-8 96 516 340" preserveAspectRatio="xMidYMid meet" role="img" data-i18n-attr="aria-label:sc2.title">
+                                        <g class="court-lines">
+                                            <path d="M1 100V420H499V100"/>
+                                            <rect x="170" y="230" width="160" height="190"/>
+                                            <path d="M190 230A60 60 0 0 1 310 230"/>
+                                            <path d="M190 230A60 60 0 0 0 310 230" stroke-dasharray="5 6"/>
+                                            <path d="M210 367.5A40 40 0 0 1 290 367.5"/>
+                                            <path d="M220 380H280"/>
+                                            <circle class="rim" cx="250" cy="367.5" r="7.5"/>
+                                        </g>
+                                        <path class="arc3" pathLength="1" d="M30 420V278A237.5 237.5 0 0 1 470 278V420"/>
+                                        <g id="shots"></g>
+                                        <g class="zones">
+                                            <g class="zone" data-zone="corner" data-pts="3" tabindex="0">
+                                                <rect x="0" y="278" width="30" height="142"/>
+                                                <rect x="470" y="278" width="30" height="142"/>
+                                            </g>
+                                            <g class="zone" data-zone="above" data-pts="3" tabindex="0">
+                                                <path d="M0 278V100H500V278H470A237.5 237.5 0 0 0 30 278Z"/>
+                                            </g>
+                                            <g class="zone" data-zone="mid" data-pts="2" tabindex="0">
+                                                <path fill-rule="evenodd" d="M30 420V278A237.5 237.5 0 0 1 470 278V420ZM170 420V230H330V420Z"/>
+                                            </g>
+                                            <g class="zone" data-zone="paint" data-pts="2" tabindex="0">
+                                                <rect x="170" y="230" width="160" height="190"/>
+                                            </g>
+                                        </g>
+                                    </svg>
+                                    <div class="xbars">
+                                        <p class="mini-title" data-i18n="sc2.bars"></p>
+                                        <div class="xbar">
+                                            <span data-i18n="sc2.bar3"></span>
+                                            <div class="bar" style="--w:90%;--c:var(--orange);--d:1300"></div>
+                                            <b><span class="count" data-target="1.08" data-decimals="2">0</span></b>
+                                        </div>
+                                        <div class="xbar">
+                                            <span data-i18n="sc2.bar2"></span>
+                                            <div class="bar" style="--w:83.3%;--c:var(--blue);--d:1500"></div>
+                                            <b><span class="count" data-target="1" data-decimals="2">0</span></b>
+                                        </div>
+                                    </div>
+                                </div>
 
-    <div class="card">
-      <h2>Architektur</h2>
-      <div class="arch">
-nba_api → Python (extract/transform/validate) → CSV-Dateien (lokal)<br>
-                                                         ↓<br>
-                                                  Power BI (Power Query + DAX)<br>
-                                                         ↓<br>
-                                    GitHub Actions: Daten laden, testen, deployen<br>
-                                                         ↓<br>
-                                           Vercel (statische Webseite)
-      </div>
-    </div>
+                                <!-- Scène 3 : pertes de balle -->
+                                <div class="scene" data-scene="2">
+                                    <div class="scene-head"><span class="scene-title" data-i18n="sc3.title"></span></div>
+                                    <div class="dots-wrap">
+                                        <div class="dots-grid" id="dots-grid" role="img" data-i18n-attr="aria-label:sc3.title"></div>
+                                    </div>
+                                    <ul class="legend">
+                                        <li><span class="k k-blue"></span><span data-i18n="sc3.leg1"></span></li>
+                                        <li><span class="k k-orange"></span><span data-i18n="sc3.leg2"></span></li>
+                                        <li class="legend-opt"><span class="k"></span><span data-i18n="sc3.leg3"></span></li>
+                                    </ul>
+                                    <p class="scene-foot" data-i18n="sc3.foot"></p>
+                                </div>
 
-    <footer>
-      <p>Erstellt als Portfolio-Projekt für Data/BI-Rollen. Power BI .pbix-Datei liegt im Ordner <code>powerbi/</code>.</p>
+                                <!-- Scène 4 : Offensive Rating -->
+                                <div class="scene" data-scene="3">
+                                    <div class="scene-head"><span class="scene-title" data-i18n="sc4.title"></span></div>
+                                    <p class="scene-sub" data-i18n="sc4.sub"></p>
+                                    <div class="rank" id="rank"></div>
+                                    <p class="formula"><code>ORtg = 100 × PTS ÷ Poss.</code></p>
+                                </div>
+                            </div>
+
+                            <div class="stage-dock">
+                                <p class="stage-note" data-i18n="sc.note"></p>
+                                <figure class="device" id="stage-device" data-tilt data-parallax="14">
+                                    <div class="device-chrome">
+                                        <span class="dots"><i></i><i></i><i></i></span>
+                                        <span class="device-title">NBA_Analytics.pbix</span>
+                                    </div>
+                                    <div class="device-screen">
+                                        <img alt="" decoding="async">
+                                        <img alt="" decoding="async">
+                                        <div class="device-fallback" hidden>
+                                            <span data-i18n="rep.fallback"></span>
+                                            <code></code>
+                                        </div>
+                                        <div class="device-glare"></div>
+                                    </div>
+                                </figure>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="steps" id="steps">
+                        <article class="step" data-step="0" aria-labelledby="ch1-t">
+                            <div class="step-card">
+                                <span class="step-kicker"><span data-i18n="ch.k"></span> 01</span>
+                                <h3 id="ch1-t" data-i18n="ch1.title"></h3>
+                                <p data-i18n="ch1.text"></p>
+                                <div class="stat">
+                                    <span class="stat-num"><span class="count" data-target="100" data-decimals="0">0</span></span>
+                                    <span class="stat-label" data-i18n="ch1.stat"></span>
+                                </div>
+                            </div>
+                        </article>
+                        <article class="step" data-step="1" aria-labelledby="ch2-t">
+                            <div class="step-card">
+                                <span class="step-kicker"><span data-i18n="ch.k"></span> 02</span>
+                                <h3 id="ch2-t" data-i18n="ch2.title"></h3>
+                                <p data-i18n="ch2.text"></p>
+                                <div class="stat">
+                                    <span class="stat-num"><span class="count" data-target="1.08" data-decimals="2">0</span></span>
+                                    <span class="stat-label" data-i18n="ch2.stat"></span>
+                                </div>
+                            </div>
+                        </article>
+                        <article class="step" data-step="2" aria-labelledby="ch3-t">
+                            <div class="step-card">
+                                <span class="step-kicker"><span data-i18n="ch.k"></span> 03</span>
+                                <h3 id="ch3-t" data-i18n="ch3.title"></h3>
+                                <p data-i18n="ch3.text"></p>
+                                <div class="stat">
+                                    <span class="stat-num"><span class="count" data-target="4.3" data-decimals="1" data-prefix="+">0</span></span>
+                                    <span class="stat-label" data-i18n="ch3.stat"></span>
+                                </div>
+                            </div>
+                        </article>
+                        <article class="step" data-step="3" aria-labelledby="ch4-t">
+                            <div class="step-card">
+                                <span class="step-kicker"><span data-i18n="ch.k"></span> 04</span>
+                                <h3 id="ch4-t" data-i18n="ch4.title"></h3>
+                                <p data-i18n="ch4.text"></p>
+                                <div class="stat">
+                                    <span class="stat-num"><span class="count" data-target="9.5" data-decimals="1">0</span></span>
+                                    <span class="stat-label" data-i18n="ch4.stat"></span>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Simulateur -->
+        <section class="section section-alt" id="simulator">
+            <div class="container">
+                <div class="section-head" data-reveal>
+                    <span class="eyebrow" data-i18n="sim.eyebrow"></span>
+                    <h2 data-i18n="sim.title"></h2>
+                    <p data-i18n="sim.p"></p>
+                </div>
+
+                <div class="sim" id="sim" data-reveal>
+                    <div class="sim-controls">
+                        <div class="preset-bar" role="group" data-i18n-attr="aria-label:sim.presets">
+                            <button type="button" class="preset-btn active" data-preset="contender" data-i18n="pre.contender"></button>
+                            <button type="button" class="preset-btn" data-preset="volume" data-i18n="pre.volume"></button>
+                            <button type="button" class="preset-btn" data-preset="sloppy" data-i18n="pre.sloppy"></button>
+                            <button type="button" class="preset-btn" data-preset="oldschool" data-i18n="pre.oldschool"></button>
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-header"><label for="sl-3p" data-i18n="sl.3p"></label><output id="out-3p"></output></div>
+                            <input type="range" id="sl-3p" min="31" max="42" step="0.1" value="38.5">
+                        </div>
+                        <div class="slider-group">
+                            <div class="slider-header"><label for="sl-3par" data-i18n="sl.3par"></label><output id="out-3par"></output></div>
+                            <input type="range" id="sl-3par" min="25" max="52" step="0.5" value="44">
+                        </div>
+                        <div class="slider-group">
+                            <div class="slider-header"><label for="sl-tov" data-i18n="sl.tov"></label><output id="out-tov"></output></div>
+                            <input type="range" id="sl-tov" min="10" max="18" step="0.1" value="12.2">
+                        </div>
+                        <div class="slider-group">
+                            <div class="slider-header"><label for="sl-ortg" data-i18n="sl.ortg"></label><output id="out-ortg"></output></div>
+                            <input type="range" id="sl-ortg" min="105" max="124" step="0.5" value="118.5">
+                        </div>
+                        <p class="sim-note" data-i18n="sim.disclaimer"></p>
+                    </div>
+
+                    <div class="sim-result">
+                        <span class="gauge-sub" data-i18n="gauge.sub"></span>
+                        <div class="gauge">
+                            <svg viewBox="0 0 200 200" aria-hidden="true">
+                                <circle class="gauge-track" cx="100" cy="100" r="84" pathLength="100"/>
+                                <circle class="gauge-val" id="gauge-val" cx="100" cy="100" r="84" pathLength="100"/>
+                            </svg>
+                            <div class="gauge-center" aria-live="polite">
+                                <span id="sim-winpct">0 %</span>
+                                <small id="sim-record"></small>
+                            </div>
+                        </div>
+                        <p class="sim-verdict" id="sim-verdict"></p>
+                        <div class="contrib" id="contrib">
+                            <span class="contrib-title" data-i18n="sim.contrib"></span>
+                            <div class="contrib-row" data-k="ortg"><span>Offensive Rating</span><div class="contrib-bar"><i></i></div><span class="contrib-val"></span></div>
+                            <div class="contrib-row" data-k="p3"><span>3P %</span><div class="contrib-bar"><i></i></div><span class="contrib-val"></span></div>
+                            <div class="contrib-row" data-k="par"><span>3PAr</span><div class="contrib-bar"><i></i></div><span class="contrib-val"></span></div>
+                            <div class="contrib-row" data-k="tov"><span>Turnovers</span><div class="contrib-bar"><i></i></div><span class="contrib-val"></span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Rapport Power BI -->
+        <section class="section" id="report">
+            <div class="container">
+                <div class="section-head" data-reveal>
+                    <span class="eyebrow" data-i18n="rep.eyebrow"></span>
+                    <h2 data-i18n="rep.title"></h2>
+                    <p data-i18n="rep.p"></p>
+                </div>
+
+                <div class="report-tabs" id="report-tabs" role="tablist" data-i18n-attr="aria-label:rep.title" data-reveal>
+                    <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="0" data-i18n="rep.tab1"></button>
+                    <button type="button" class="tab-btn" role="tab" aria-selected="false" tabindex="-1" data-tab="1" data-i18n="rep.tab2"></button>
+                    <button type="button" class="tab-btn" role="tab" aria-selected="false" tabindex="-1" data-tab="2" data-i18n="rep.tab3"></button>
+                    <button type="button" class="tab-btn" role="tab" aria-selected="false" tabindex="-1" data-tab="3" data-i18n="rep.tab4"></button>
+                </div>
+
+                <div class="report-stage" data-reveal>
+                    <div class="report-preview">
+                        <figure class="device device-lg" id="report-device" data-tilt data-parallax="-12">
+                            <div class="device-chrome">
+                                <span class="dots"><i></i><i></i><i></i></span>
+                                <span class="device-title">NBA-Analytics.pbix</span>
+                            </div>
+                            <div class="device-screen">
+                                <img alt="" decoding="async">
+                                <img alt="" decoding="async">
+                                <div class="device-fallback" hidden>
+                                    <span data-i18n="rep.fallback"></span>
+                                    <code></code>
+                                </div>
+                                <div class="device-glare"></div>
+                            </div>
+                        </figure>
+                        <span class="resolution-note" data-i18n="rep.native"></span>
+                    </div>
+
+                    <div class="report-info" role="tabpanel">
+                        <span class="page-counter" id="rep-step"></span>
+                        <h3 id="rep-title"></h3>
+                        <p id="rep-desc"></p>
+                        <div class="kpi-list" id="rep-kpis"></div>
+                        <div class="cta-row">
+                            <a href="pdf_datei/nba-analytics.pdf" target="_blank" rel="noopener" class="btn btn-primary btn-sm" data-i18n="rep.cta"></a>
+                            <a href="powerbi/nba-analytics.pbix" download class="btn btn-ghost btn-sm" data-i18n="rep.dl"></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Architecture -->
+        <section class="section section-alt" id="architecture">
+            <div class="container">
+                <div class="section-head" data-reveal>
+                    <span class="eyebrow" data-i18n="arch.eyebrow"></span>
+                    <h2 data-i18n="arch.title"></h2>
+                    <p data-i18n="arch.p"></p>
+                </div>
+
+                <div class="pipeline" id="pipeline">
+                    <div class="pipe-node">
+                        <span class="pipe-step">01</span>
+                        <h4>nba_api</h4>
+                        <p data-i18n="arch.n1"></p>
+                    </div>
+                    <div class="pipe-link" aria-hidden="true"></div>
+                    <div class="pipe-node">
+                        <span class="pipe-step">02</span>
+                        <h4>Python ETL</h4>
+                        <p data-i18n="arch.n2"></p>
+                    </div>
+                    <div class="pipe-link" aria-hidden="true"></div>
+                    <div class="pipe-node">
+                        <span class="pipe-step">03</span>
+                        <h4>PostgreSQL </h4>
+                        <p data-i18n="arch.n3"></p>
+                    </div>
+                    <div class="pipe-link" aria-hidden="true"></div>
+                    <div class="pipe-node">
+                        <span class="pipe-step">04</span>
+                        <h4>Power BI DAX</h4>
+                        <p data-i18n="arch.n4"></p>
+                    </div>
+                    <div class="pipe-link" aria-hidden="true"></div>
+                    <div class="pipe-node">
+                        <span class="pipe-step">05</span>
+                        <h4>Vercel (CI / CD) </h4>
+                        <p data-i18n="arch.n5"></p>
+                    </div>
+                </div>
+
+                <div class="db-grid">
+                    <div class="db-card" data-reveal style="--d:0">
+                        <div class="db-head"><code>teams</code><span data-i18n="db.dim"></span></div>
+                        <p>team_id, abbreviation, team_name</p>
+                    </div>
+                    <div class="db-card" data-reveal style="--d:120">
+                        <div class="db-head"><code>games</code><span data-i18n="db.dim"></span></div>
+                        <p>game_id, game_date, season, home/away team, home/away pts</p>
+                    </div>
+                    <div class="db-card" data-reveal style="--d:240">
+                        <div class="db-head"><code>team_game_stats</code><span data-i18n="db.fact"></span></div>
+                        <p>pts, fg3m, fg3a, tov, reb, possessions, win, …</p>
+                    </div>
+                    <div class="db-card db-card-hl" data-reveal style="--d:360">
+                        <div class="db-head"><code>v_team_season</code><span data-i18n="db.view"></span></div>
+                        <p>win_pct, 3P %, 3PAr, TOV, REB, Off/Def Rating</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <p><span data-i18n="foot.text"></span><code>powerbi/</code></p>
+            <a href="#hero" class="back-top" data-i18n="foot.top"></a>
+        </div>
     </footer>
-  </div>
+
+    <script src="script.js"></script>
 </body>
 </html>
