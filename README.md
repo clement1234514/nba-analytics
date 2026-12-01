@@ -23,11 +23,11 @@ NBA Stats API (nba_api) → Python (extract, transform, validate) → CSV-Dateie
                                       GitHub Actions: Tests ausführen, site/ bauen
                                                                    ↓
                                            Vercel (statische Webseite deployen)
-\\\
+
 
 ## Projektstruktur
 
-\\\
+
 nba-analytics/
 ├── .github/workflows/ci.yml     # CI/CD: Tests ausführen, site/ für Vercel bereitstellen
 ├── .env.example                 # Vorlage (wird aktuell nicht für Supabase benötigt)
@@ -58,7 +58,7 @@ nba-analytics/
 │   ├── index.html               # Statische Webseite für Vercel
 │   └── style.css                # Styles für die Webseite
 └── docs/                        # Screenshots (optional)
-\\\
+
 
 ## Schnellstart
 
@@ -173,6 +173,3 @@ Power BI liest direkt aus den CSV-Dateien in \data/processed/\:
 2. **Turnovers:** Wenige Ballverluste pro Spiel korrelieren positiv mit der Siegquote.
 3. **Offensive Rating:** Off Rating ist ein besserer Siegesprädiktor als rohe Punkte pro Spiel, da es das Tempo neutralisiert.
 
-## Lizenz
-
-MIT – freie Verwendung für Portfolio- und Lernzwecke.
