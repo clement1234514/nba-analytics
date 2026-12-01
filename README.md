@@ -1,50 +1,154 @@
 ﻿# NBA Analytics: Gewinnen Dreier Spiele?
 
-Datenprojekt von der Datenquelle über Datenbank und Power BI bis zum automatisierten Deployment.
+Datenprojekt von der Datenquelle über Power BI bis zur automatisierten Veröffentlichung.
 
 **Fragestellung:** Welche Teamstatistiken (Dreierquote, Turnovers, Rebounds, Tempo, Offensive/Defensive Rating) hängen am stärksten mit Siegen zusammen?  
 Deskriptive Analyse und KPIs – keine ML erforderlich.
 
 ## Architektur
 
-```
-NBA Stats API (nba_api) -> Python (extract, transform, validate) -> PostgreSQL (Supabase)
-                                                                        |
-                                                              Power BI (Power Query + DAX)
-                                                                        |
-                                              GitHub Actions: Daten laden, testen, Ergebnisseite deployen
-```
+\\\	ext
+NBA Stats API (nba_api) → Python (extract, transform, validate) → CSV-Dateien (lokal)
+                                                                   ↓
+                                                            Power BI Desktop (CSV-Import)
+                                                                   ↓
+                                      GitHub Actions: Tests + site/ bauen
+                                                                   ↓
+                                           Vercel (statische Webseite deployen)
+\\\
 
 ## Projektstruktur
 
-```
-src/extract.py     Daten holen (API oder CSV-Cache)
-src/transform.py   Bereinigen, drei Tabellen bauen, Qualitätsprüfung
-src/load.py        In PostgreSQL schreiben (pro Saison idempotent)
-src/pipeline.py    Einstiegspunkt
-sql/schema.sql     Tabellen + View v_team_season (für Power BI)
-tests/             Unit-Tests
-powerbi/           .pbix-Datei und Screenshots (Schritt 2)
-.github/workflows/ CI/CD (Schritt 3)
-```
+\\\
+nba-analytics/
+├── .github/workflows/ci.yml     # CI/CD: Tests ausführen, site/ für Vercel bereitstellen
+├── .env.example                 # Vorlage (wird aktuell nicht für Supabase benötigt)
+├── .gitignore
+├── README.md                    # Diese Datei
+├── requirements.txt             # Python-Abhängigkeiten
+├── src/
+│   ├── __init__.py
+│   ├── extract.py               # NBA-API-Abruf + CSV-Cache
+│   ├── transform.py             # Bereinigung, 3 Tabellen, Validierung
+│   ├── load.py                  # (bereitgestellt, aktuell nicht genutzt ohne DB)
+│   └── pipeline.py              # CLI-Einstiegspunkt (schreibt data/processed/*.csv)
+├── sql/
+│   └── schema.sql               # Tabellen + View v_team_season (für spätere Supabase-Nutzung)
+├── tests/
+│   └── test_transform.py        # 5 Unit-Tests (Datenqualität & Transformation)
+├── data/
+│   ├── raw/                     # NBA-API CSV-Cache (gitignored)
+│   └── processed/               # Bereinigte CSVs (gitignored)
+├── powerbi/
+│   ├── nba-analytics.pbix       # Power BI Desktop-Datei (lokal erstellt)
+│   ├── DAX_MEASURES.md          # DAX-Measures (Win %, 3P %, Ratings)
+│   ├── DASHBOARD_PAGES.md       # 4 Dashboard-Seiten (Layout & Visuals)
+│   └── POWER_QUERY.md           # Hinweise zum CSV-Import in Power BI
+├── pdf_datei/
+│   └── nba-analytics.pdf        # Export aller 4 Power BI-Seiten als PDF
+├── site/
+│   ├── index.html               # Statische Webseite für Vercel
+│   └── style.css                # Styles für die Webseite
+└── docs/                        # Screenshots (optional)
+\\\
 
 ## Schnellstart
 
-```bash
-python -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\activate
+### 1. Umgebung einrichten
+
+\\\powershell
+# Windows PowerShell
+python -m venv .venv
+.venv\\Scripts\\Activate.ps1
 pip install -r requirements.txt
-pytest                                               # Tests
-python -m src.pipeline --seasons 2024-25 --no-load   # Trockenlauf, schreibt data/processed/*.csv
-cp .env.example .env                                 # DATABASE_URL eintragen
-python -m src.pipeline                               # letzte 5 Saisons in die DB
-```
+\\\
+
+### 2. Tests laufen lassen
+
+\\\ash
+pytest tests/ -v
+# Erwartet: 5 passed
+\\\
+
+### 3. Daten von der NBA-API laden (lokal, ohne Datenbank)
+
+Lädt die Saison 2024-25 von der NBA-API und schreibt bereinigte CSVs nach \data/processed/\:
+
+\\\ash
+python -m src.pipeline --seasons 2024-25 --no-load
+\\\
+
+Für die letzten 5 Saisons einfach ohne Parameter ausführen:
+
+\\\ash
+python -m src.pipeline --no-load
+\\\
+
+### 4. Power BI Desktop anbinden
+
+Power BI liest direkt aus den CSV-Dateien in \data/processed/\:
+
+1. **Daten abrufen** → **Text/CSV**
+2. Wähle \	eams.csv\, \games.csv\, \	eam_game_stats.csv\ aus \data/processed/\
+3. Datentypen anpassen (z. B. \possessions\ als Dezimalzahl, nicht als Text)
+4. Beziehungen erstellen: \	eams[team_id]\ → \	eam_game_stats[team_id]\, \games[game_id]\ → \	eam_game_stats[game_id]\
+5. DAX-Measures erstellen (siehe \powerbi/DAX_MEASURES.md\)
+6. 4 Dashboard-Seiten bauen (siehe \powerbi/DASHBOARD_PAGES.md\)
+
+### 5. PDF-Export & Webseite
+
+- Die 4 Power BI-Seiten wurden als PDF exportiert: \pdf_datei/nba-analytics.pdf\
+- Die statische Webseite liegt in \site/\ und wird über Vercel deployed
+
+### 6. Deployment auf Vercel
+
+1. Code auf GitHub pushen
+2. Bei [vercel.com](https://vercel.com) anmelden und das GitHub-Repository verbinden
+3. Root Directory auf \site\ setzen
+4. Vercel deployed automatisch bei jedem Push auf \master\
 
 ## Datenmodell
 
-- `teams`: team_id, abbreviation, team_name
-- `games`: game_id, game_date, season, home/away team, home/away pts
-- `team_game_stats`: eine Zeile pro Team und Spiel (pts, fg3m, fg3a, tov, reb, possessions, win, ...)
-- `v_team_season` (View): Siegquote, 3P %, Dreier-Anteil, TOV, REB, Off/Def Rating pro Team und Saison
+### CSV-Dateien in \data/processed/\
+
+**teams.csv**
+| Spalte | Beschreibung |
+|--------|--------------|
+| team_id | NBA-Team-ID |
+| abbreviation | Team-Kürzel (z. B. BOS) |
+| team_name | Vollständiger Teamname |
+
+**games.csv**
+| Spalte | Beschreibung |
+|--------|--------------|
+| game_id | Spiel-ID |
+| game_date | Spieltermin |
+| season | Saison, z. B. "2024-25" |
+| home_team_id | Heim-Team |
+| away_team_id | Auswärts-Team |
+| home_pts | Heim-Punkte |
+| away_pts | Auswärts-Punkte |
+
+**team_game_stats.csv**
+| Spalte | Beschreibung |
+|--------|--------------|
+| game_id | Spiel |
+| team_id | Team |
+| is_home | Heimspiel? |
+| win | Sieg? |
+| pts | Eigen Punkte |
+| opp_pts | Gegner Punkte |
+| fgm/fga | Feldwürfe getroffen/versucht |
+| fg3m/fg3a | Dreier getroffen/versucht |
+| ftm/fta | Freiwürfe getroffen/versucht |
+| oreb/dreb/reb | Offensiv-/Defensiv-/Gesamt-Rebounds |
+| ast | Assists |
+| stl | Steals |
+| blk | Blocks |
+| tov | Turnovers |
+| pf | Personal Fouls |
+| plus_minus | Plus/Minus |
+| possessions | Geschätzte Ballbesitze |
 
 ## Dashboard-Seiten (Power BI)
 
@@ -57,17 +161,10 @@ python -m src.pipeline                               # letzte 5 Saisons in die D
 
 ## Die 3 Kernerkenntnisse
 
-1. **Dreierquote & Dreier-Anteil:** Teams mit hoher 3P % und hohem fg3a_share gewinnen häufiger – der 3-Punkte-Wurf ist ein starker Siegesfaktor.
+1. **Dreierquote & Dreier-Anteil:** Teams mit hoher 3P % und hohem Dreier-Anteil gewinnen häufiger – der 3-Punkte-Wurf ist ein starker Siegesfaktor.
 2. **Turnovers:** Wenige Ballverluste pro Spiel korrelieren positiv mit der Siegquote.
 3. **Offensive Rating:** Off Rating ist ein besserer Siegesprädiktor als rohe Punkte pro Spiel, da es das Tempo neutralisiert.
 
 ## Lizenz
 
 MIT – freie Verwendung für Portfolio- und Lernzwecke.
-
-
-
-
-
-
-
