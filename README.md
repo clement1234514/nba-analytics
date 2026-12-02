@@ -82,15 +82,15 @@ pytest tests/ -v
 
 Lädt die Saison 2024-25 von der NBA-API und schreibt bereinigte CSVs nach \data/processed/\:
 
-\\\ash
+Bash
 python -m src.pipeline --seasons 2024-25 --no-load
-\\\
+
 
 Für die letzten 5 Saisons einfach ohne Parameter ausführen:
 
-\\\ash
+Bash
 python -m src.pipeline --no-load
-\\\
+
 
 ### 4. Power BI Desktop anbinden
 
